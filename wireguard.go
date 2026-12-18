@@ -18,6 +18,18 @@ type Wireguard struct {
 	Config  wgtypes.Config
 }
 
+// New returns a new wireguard interface.
+func New(name string, mtu int, address netlink.Addr, config wgtypes.Config) *Wireguard {
+	wg := &Wireguard{
+		Name:    name,
+		MTU:     mtu,
+		Address: address,
+		Config:  config,
+	}
+	slog.Debug("new wireguard interface", "wg", wg)
+	return wg
+}
+
 // Attrs satisfies netlink Link interface.
 func (wg *Wireguard) Attrs() *netlink.LinkAttrs {
 	attr := netlink.NewLinkAttrs()
@@ -108,18 +120,6 @@ func (wg *Wireguard) Down() error {
 		return err
 	}
 	return netlink.LinkDel(link)
-}
-
-// New returns a new wireguard interface.
-func New(name string, mtu int, address netlink.Addr, config wgtypes.Config) *Wireguard {
-	wg := &Wireguard{
-		Name:    name,
-		MTU:     mtu,
-		Address: address,
-		Config:  config,
-	}
-	slog.Debug("new wireguard interface", "wg", wg)
-	return wg
 }
 
 // GetDevice returns a wireguard device as wgtype.Device.
