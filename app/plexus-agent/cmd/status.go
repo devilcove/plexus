@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
+	"net"
 	"slices"
 	"strconv"
 	"time"
@@ -85,6 +86,9 @@ var statusCmd = &cobra.Command{
 			fmt.Println("\t public key:", wg.PrivateKey.PublicKey())
 			fmt.Println("\t listen port:", wg.ListenPort)
 			fmt.Println("\t public listen port:", network.PublicListenPort)
+			if self.PrivateEndpoint != nil {
+				fmt.Println("\t private endpoint:", self.PrivateEndpoint)
+			}
 			for i := range addr {
 				fmt.Println("\t address:", addr[i].IP)
 			}
@@ -113,12 +117,12 @@ var statusCmd = &cobra.Command{
 					fmt.Println("\trelay: true")
 					showRelayedPeers(peer.RelayedPeers, network)
 				}
-				fmt.Println(
-					"\tprivate-endpoint:",
-					peer.PrivateEndpoint.String()+":",
-					peer.ListenPort,
-				)
-				fmt.Println("\tpublic-endpoint:", peer.Endpoint.String()+":", peer.PublicListenPort)
+				private := &net.UDPAddr{IP: peer.PrivateEndpoint, Port: peer.ListenPort}
+				public := &net.UDPAddr{IP: peer.Endpoint, Port: peer.ListenPort}
+				if private.IP != nil {
+					fmt.Println("\tprivate-endpoint:", private)
+				}
+				fmt.Println("\tpublic-endpoint:", public)
 				fmt.Println("\twg-endpoint:", wgPeer.Endpoint)
 				fmt.Print("\tallowed ips:")
 				for _, ip := range wgPeer.AllowedIPs {
